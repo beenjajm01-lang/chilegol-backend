@@ -28,19 +28,19 @@ public class UsuarioService {
     @Autowired
     private JwtService jwtService;
 
-    public List<Usuario> obtenerTodos() {
+    public List<Usuario> listarTodos() {
         return usuarioRepository.findAll();
     }
 
-    public Optional<Usuario> obtenerPorId(Long id) {
-        return usuarioRepository.findById(id);
+    public Usuario obtenerPorId(Long id) {
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con ID: " + id));
     }
 
     public Usuario registrar(Usuario usuario) {
         if (usuarioRepository.existsByCorreo(usuario.getCorreo())) {
             throw new RuntimeException("El correo ya está registrado");
         }
-        // Si no envían rol desde el frontend, asignar rol CLIENTE (idRol = 3 o buscar por nombre) por defecto
         if (usuario.getRol() == null || usuario.getRol().getIdRol() == null) {
             Rol rolCliente = rolRepository.findAll().stream()
                     .filter(r -> r.getNombre().equalsIgnoreCase("CLIENTE"))

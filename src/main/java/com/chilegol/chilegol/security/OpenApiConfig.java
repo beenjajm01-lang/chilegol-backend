@@ -1,4 +1,4 @@
-package com.chilegol.chilegol.config;
+package com.chilegol.chilegol.security;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
