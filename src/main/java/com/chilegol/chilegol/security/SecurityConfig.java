@@ -36,19 +36,21 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                // Swagger UI y OpenAPI públicos
-                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
+                // Swagger UI, OpenAPI e imágenes estáticas públicos
+                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html", "/img/**").permitAll()
                 // Registro y Login públicos
                 .requestMatchers("/api/v1/usuarios/login", "/api/v1/usuarios/registro").permitAll()
                 // Catálogo público de lectura (GET) para que la tienda cargue sin login
                 .requestMatchers(HttpMethod.GET, "/api/v1/productos/**", "/api/v1/catalogos/**", "/api/v1/catalogos-venta/**", "/api/v1/ubicaciones/**").permitAll()
-                // Crear, editar o borrar productos: solo ADMIN o VENDEDOR
-                .requestMatchers(HttpMethod.POST, "/api/v1/productos/**").hasAnyRole("ADMIN", "VENDEDOR")
-                .requestMatchers(HttpMethod.PUT, "/api/v1/productos/**").hasAnyRole("ADMIN", "VENDEDOR")
+                // Crear, editar o borrar productos: solo ADMIN
+                .requestMatchers(HttpMethod.POST, "/api/v1/productos/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/productos/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/productos/**").hasRole("ADMIN")
                 // Listar todos los usuarios: solo ADMIN
                 .requestMatchers(HttpMethod.GET, "/api/v1/usuarios").hasRole("ADMIN")
-                // Cualquier otra ruta (ventas, perfil, etc.) requiere estar autenticado con token
+                // Listar todas las ventas globales: solo ADMIN y VENDEDOR
+                .requestMatchers(HttpMethod.GET, "/api/v1/ventas").hasAnyRole("ADMIN", "VENDEDOR")
+                // Cualquier otra ruta (ventas propias, perfil, etc.) requiere estar autenticado con token
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

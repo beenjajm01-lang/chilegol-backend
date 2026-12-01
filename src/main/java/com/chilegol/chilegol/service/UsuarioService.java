@@ -38,28 +38,22 @@ public class UsuarioService {
     }
 
     public Usuario registrar(Usuario usuario) {
-        if (usuarioRepository.existsByCorreo(usuario.getCorreo())) {
-            throw new RuntimeException("El correo ya está registrado");
-        }
-        if (usuario.getRol() == null || usuario.getRol().getIdRol() == null) {
-            Rol rolCliente = rolRepository.findAll().stream()
-                    .filter(r -> r.getNombre().equalsIgnoreCase("CLIENTE"))
-                    .findFirst()
-                    .orElseThrow(() -> new RuntimeException("Rol CLIENTE no encontrado"));
-            usuario.setRol(rolCliente);
-        } else {
-            Rol rol = rolRepository.findById(usuario.getRol().getIdRol())
-                    .orElseThrow(() -> new RuntimeException("Rol no encontrado"));
-            usuario.setRol(rol);
-        }
-
-        usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
-
-        if (usuario.getDirecciones() != null) {
-            usuario.getDirecciones().forEach(dir -> dir.setUsuario(usuario));
-        }
-        return usuarioRepository.save(usuario);
+    if (usuarioRepository.existsByCorreo(usuario.getCorreo())) {
+        throw new RuntimeException("El correo ya está registrado");
     }
+    Rol rolCliente = rolRepository.findAll().stream()
+            .filter(r -> r.getNombre().equalsIgnoreCase("CLIENTE"))
+            .findFirst()
+            .orElseThrow(() -> new RuntimeException("Rol CLIENTE no encontrado"));
+    usuario.setRol(rolCliente);
+
+    usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
+
+    if (usuario.getDirecciones() != null) {
+        usuario.getDirecciones().forEach(dir -> dir.setUsuario(usuario));
+    }
+    return usuarioRepository.save(usuario);
+}
 
     public Optional<AuthResponse> login(String correo, String password) {
         return usuarioRepository.findByCorreo(correo)

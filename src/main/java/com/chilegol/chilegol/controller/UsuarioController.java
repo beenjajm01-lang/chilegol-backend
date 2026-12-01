@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -29,8 +30,17 @@ public class UsuarioController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Obtener usuario por ID")
-    public ResponseEntity<Usuario> obtenerPorId(@PathVariable Long id) {
-        return ResponseEntity.ok(usuarioService.obtenerPorId(id));
+    public ResponseEntity<?> obtenerPorId(@PathVariable Long id, Authentication auth) {
+        Usuario usuario = usuarioService.obtenerPorId(id);
+
+        boolean esAdminOVendedor = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_VENDEDOR"));
+
+        if (!esAdminOVendedor && !usuario.getCorreo().equalsIgnoreCase(auth.getName())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("No tienes permiso para ver los datos de otro usuario");
+        }
+
+        return ResponseEntity.ok(usuario);
     }
 
     @PostMapping("/registro")
@@ -46,10 +56,8 @@ public class UsuarioController {
     @PostMapping("/login")
     @Operation(summary = "Iniciar sesión con correo y contraseña")
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
-        try {
-            return ResponseEntity.ok(usuarioService.login(request.getCorreo(), request.getPassword()));
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
-        }
+        return usuarioService.login(request.getCorreo(), request.getPassword())
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Correo o contraseña incorrectos"));
     }
 }
