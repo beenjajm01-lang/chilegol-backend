@@ -1,7 +1,5 @@
 ## Guía de Ejecución Rápida
 
-### Opción A: Levantar desde GitHub con Docker (Estándar)
-
 1. **Clonar ambos repositorios:**
    ```bash
    git clone [https://github.com/beenjajm01-lang/chilegol-backend.git](https://github.com/beenjajm01-lang/chilegol-backend.git)
